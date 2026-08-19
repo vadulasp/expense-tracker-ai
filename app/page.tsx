@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { ExpenseForm } from "@/components/ExpenseForm";
 import { ExpenseList } from "@/components/ExpenseList";
+import { ExportDrawer } from "@/components/ExportDrawer";
 import { LoadingState } from "@/components/LoadingState";
 import { Modal } from "@/components/Modal";
 import { SpendingCharts } from "@/components/SpendingCharts";
@@ -15,6 +16,7 @@ import { computeSummary, sortExpenses } from "@/lib/utils";
 export default function DashboardPage() {
   const { expenses, isLoading, addExpense } = useExpenses();
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
 
   const summary = useMemo(() => computeSummary(expenses), [expenses]);
   const recentExpenses = useMemo(() => sortExpenses(expenses, "date-desc").slice(0, 5), [expenses]);
@@ -30,14 +32,25 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
           <p className="text-sm text-slate-500">A snapshot of your spending activity.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsAddOpen(true)}
-          className="inline-flex items-center gap-1.5 self-start rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-indigo-500"
-        >
-          <Plus className="h-4 w-4" />
-          Add Expense
-        </button>
+        <div className="flex gap-2 self-start">
+          <button
+            type="button"
+            onClick={() => setIsExportOpen(true)}
+            disabled={expenses.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" />
+            Export Data
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsAddOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-indigo-500"
+          >
+            <Plus className="h-4 w-4" />
+            Add Expense
+          </button>
+        </div>
       </div>
 
       <SummaryCards summary={summary} />
@@ -65,6 +78,10 @@ export default function DashboardPage() {
             onCancel={() => setIsAddOpen(false)}
           />
         </Modal>
+      )}
+
+      {isExportOpen && (
+        <ExportDrawer expenses={expenses} onClose={() => setIsExportOpen(false)} />
       )}
     </div>
   );
