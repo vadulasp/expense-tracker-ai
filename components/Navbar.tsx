@@ -8,6 +8,7 @@ import clsx from "clsx";
 const NAV_LINKS = [
   { href: "/", label: "Dashboard" },
   { href: "/expenses", label: "Expenses" },
+  { href: "/export", label: "Export Hub" },
 ];
 
 export function Navbar() {
